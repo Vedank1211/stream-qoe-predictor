@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QoE Companion - Multi-Participant Monitoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Modern font & basic reset -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="dashboard">
+    <header class="top-bar">
+      <div class="top-title">
+        <h1>QoE Companion - Multi-Participant Monitoring</h1>
+        <p>Multi-participant QoE monitoring and fairness analysis for video conferencing systems</p>
+      </div>
+      <div class="top-meta">
+        <span class="pill pill-live" id="status">● Connecting…</span>
+        <span class="pill pill-env">Participant: user_1 · ws://127.0.0.1:8000/ws</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="main-column">
+        <!-- Multi-Participant Grid View -->
+        <div class="card participants-grid-card">
+          <div class="card-header">
+            <h2>Participants Grid View</h2>
+            <span class="card-subtitle">Real-time QoE monitoring for all participants (Zoom-style layout).</span>
+          </div>
+          <div id="participantsGrid" class="participants-grid">
+            <!-- Participant panels will be dynamically inserted here -->
+          </div>
+        </div>
+
+        <!-- QoE Comparison Panel -->
+        <div class="card comparison-card">
+          <div class="card-header">
+            <h2>QoE Comparison & Fairness Analysis</h2>
+            <span class="card-subtitle">QoE disparity detection across heterogeneous network conditions.</span>
+          </div>
+          
+          <div class="comparison-content">
+            <div class="comparison-metrics">
+              <div class="comparison-metric">
+                <span class="comparison-label">Best QoE</span>
+                <span class="comparison-value" id="bestUser">--</span>
+              </div>
+              <div class="comparison-metric">
+                <span class="comparison-label">Worst QoE</span>
+                <span class="comparison-value comparison-worst" id="worstUser">--</span>
+              </div>
+              <div class="comparison-metric">
+                <span class="comparison-label">QoE Variance</span>
+                <span class="comparison-value" id="qoeVariance">--</span>
+              </div>
+              <div class="comparison-metric">
+                <span class="comparison-label">Average QoE</span>
+                <span class="comparison-value" id="qoeMean">--</span>
+              </div>
+            </div>
+            
+            <div id="imbalanceAlert" class="imbalance-alert" style="display: none;">
+              <span class="imbalance-icon">⚠️</span>
+              <span class="imbalance-message" id="imbalanceMessage"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Participant Info (user_1) -->
+        <div class="card companion-card">
+          <div class="card-header">
+            <h2>Local Participant (user_1)</h2>
+            <span class="card-subtitle">Your webcam feed and QoE metrics.</span>
+          </div>
+          
+          <div class="companion-section">
+            <h3 class="companion-section-title">Live Alerts</h3>
+            <div id="alertsContainer" class="alerts-container">
+              <div class="alert-item alert-none">No active alerts</div>
+            </div>
+          </div>
+
+          <div class="companion-section">
+            <h3 class="companion-section-title">Network Conditions</h3>
+            <div class="network-info">
+              <div class="network-item">
+                <span class="network-label">Bandwidth</span>
+                <span class="network-value" id="bandwidth">-- Mbps</span>
+              </div>
+              <div class="network-item">
+                <span class="network-label">Latency</span>
+                <span class="network-value" id="latency">-- ms</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="companion-section">
+            <h3 class="companion-section-title">Session QoE Summary</h3>
+            <div class="session-stats-grid">
+              <div class="session-stat">
+                <span class="session-stat-label">Average QoE</span>
+                <span class="session-stat-value" id="sessionAvgQoe">--</span>
+              </div>
+              <div class="session-stat">
+                <span class="session-stat-label">Minimum QoE</span>
+                <span class="session-stat-value" id="sessionMinQoe">--</span>
+              </div>
+              <div class="session-stat">
+                <span class="session-stat-label">Poor Quality Duration</span>
+                <span class="session-stat-value" id="sessionPoorDuration">--</span>
+              </div>
+              <div class="session-stat">
+                <span class="session-stat-label">Session Duration</span>
+                <span class="session-stat-value" id="sessionDuration">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="side-column">
+        <div class="card qoe-card">
+          <div class="card-header">
+            <h2>Current QoE (user_1)</h2>
+            <span class="card-subtitle">Real-time QoE predicted using video quality + network conditions.</span>
+          </div>
+          <div class="qoe-main">
+            <div class="qoe-value-wrapper">
+              <div class="qoe-value" id="qoe">--</div>
+              <span class="qoe-label-badge" id="qoeLabel">--</span>
+            </div>
+            <div class="qoe-label">1 = bad · 5 = excellent</div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric-label">Model</span>
+              <span class="metric-value">Neural Network</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Input Features</span>
+              <span class="metric-value">Blur · Brightness · Contrast</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Transport</span>
+              <span class="metric-value">WebSocket</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Target FPS</span>
+              <span class="metric-value">~20</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <h2>QoE Over Time (user_1)</h2>
+            <span class="card-subtitle">Recent quality trend (rolling window).</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="qoeChart"></canvas>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-dot legend-good"></span> Stable
+            <span class="legend-dot legend-medium"></span> Degrading
+            <span class="legend-dot legend-bad"></span> Poor
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      QoE Companion App · Multi-participant QoE monitoring and fairness analysis
+    </footer>
+  </div>
+
+  <!-- Lightweight charting library for real-time QoE graph -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
